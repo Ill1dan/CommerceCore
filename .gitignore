@@ -1,0 +1,63 @@
+# Private mentorship instructions, progress, and personal notes
+/AGENTS.md
+/docs/PROGRESS.md
+/.mentorship/
+
+# Local environment settings and secret material
+.env
+.env.*
+!.env.example
+/.secrets/
+*.key
+*.p12
+*.pfx
+
+# Python virtual environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Test, lint, type-checking, and coverage output
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Python build and packaging output
+/build/
+/dist/
+*.egg-info/
+
+# Local editor settings and temporary files
+/.idea/
+/.vscode/
+*.swp
+*~
+*.tmp
+/tmp/
+.DS_Store
+Thumbs.db
+
+# Local databases, PostgreSQL data, and backups
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+/pgdata/
+/backups/
+
+# Runtime logs and generated benchmark results
+*.log
+/logs/
+.benchmarks/
+/benchmarks/results/
