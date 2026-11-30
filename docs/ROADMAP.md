@@ -1,0 +1,29 @@
+# CommerceCore roadmap
+
+## Planned milestones
+
+| Milestone | Acceptance criteria |
+|---|---|
+| Project foundation | From a clean checkout, a developer can follow the README to start local PostgreSQL with Docker Compose, connect to an isolated test database, and run the initial checks. Once these checks pass, publish the first manual release, `v0.1.0`, using the authoritative version in `pyproject.toml`, a reviewed changelog entry, and an annotated tag. |
+| Order and inventory integrity | Alembic builds the schema on an empty PostgreSQL database. Integration tests demonstrate all-or-nothing checkout, safe retries, historical prices, valid order transitions, and traceable stock adjustments. The 20-customer contention test meets every outcome in the requirements. |
+| FastAPI MVP | API tests demonstrate the customer and administrator workflows, enforce order ownership, and reconcile confirmed sales with recorded purchase prices. OpenAPI documents the public contract and displays the application release version. |
+| CI and release verification | GitHub Actions uses a PostgreSQL service container to verify migrations and run the test suite. Lint, formatting, and image-build checks pass for the release candidate. Release automation builds on the verified manual process. |
+| Production readiness | Rehearse migrations and a backup restore in a separate Supabase staging project before production deployment. Verify database access controls and monitoring. Publish `v1.0.0` after the stable MVP passes its acceptance criteria and the production-readiness review. |
+
+The detailed checkout, inventory, and order acceptance examples are in [Requirements](REQUIREMENTS.md).
+
+## Engineering Learning Milestones
+
+The original phases 0–20 guide the learning sequence. The five delivery milestones group the product outcomes. Tests and migrations begin with the first behavior or persistent schema change that needs them. Each row below describes planned work.
+
+| Product milestone | Engineering phases | Planned CommerceCore work | Isolated experiments and evidence |
+|---|---|---|---|
+| Project foundation | 0–2: planning, architecture, initialization | Define acceptance criteria, modular-monolith boundaries, request and transaction lifecycles, environment settings, and local PostgreSQL setup. Verify the foundation before the first manual SemVer release. | Reproduce setup from a clean checkout and verify that tests connect to a dedicated database. |
+| Order and inventory integrity | 3–4: relational design and advanced PostgreSQL/SQL | Model orders, price snapshots, inventory, and reservations. Use keys, constraints, joins, aggregates, and atomic SQL updates to enforce the agreed rules. | Use disposable data to explore normalization, subqueries, bulk operations, `ON CONFLICT`, and `RETURNING`. |
+| Order and inventory integrity | 5–7: transactions, checkout routines, triggers, and auditing | Define transaction boundaries, consistent lock ordering, and retry behavior. Choose one owner for checkout logic. Keep inventory changes and their audit records atomic. | Use two sessions to observe MVCC, isolation, row locks, lost updates, and deadlocks. Compare a PL/pgSQL function or stored procedure with an application transaction. Evaluate triggers for movement logging before choosing the production design. |
+| FastAPI MVP | 8–11: analytics SQL, indexing, query plans, and materialized views | Calculate confirmed sales from recorded purchase prices. Select indexes from actual query patterns. Adopt a reporting view or materialized view when measurements and freshness requirements justify it. | Practice views, CTEs, and window functions on sales data. Compare index strategies with `EXPLAIN (ANALYZE, BUFFERS)`. Run reproducible before-and-after benchmarks on the same dataset and record query time, buffers, and materialized-view refresh cost. |
+| FastAPI MVP | 12–15: SQLAlchemy, Alembic, FastAPI, and ORM performance | Use typed SQLAlchemy 2.x models, request-scoped async sessions, explicit transactions, bounded connection pools, and ownership checks. Version database objects through reviewed Alembic migrations. | Measure N+1 queries, eager loading, projections, and pool exhaustion. Rehearse expand-and-contract migrations, backfills, and concurrent index creation against a populated test database. |
+| CI and release verification | 16–17: production testing, CI/CD, and Semantic Versioning | Run unit, API, authorization, migration, rollback, idempotency, and concurrency tests. Use PostgreSQL in CI. Verify release metadata, changelog, annotated tags, and release notes. Introduce deployment automation when a target environment exists. | Exercise upgrades from an earlier schema and run the 20-customer contention test. Compare responses with committed orders and stock. Verify the manual release process before automating it. |
+| Production readiness | 18–20: scaling, operations, recovery, and readiness review | Budget database connections, monitor slow queries and locks, review PostgreSQL maintenance, and verify backups by restoring into a separate target. Record recovery objectives, measured restore time, and remaining risks. | Explore pooling with PgBouncer, replication lag, partition pruning, shard-key trade-offs, and failover in isolated environments. Use these findings to explain when replication, partitioning, or sharding would be justified. |
+
+Record implemented product behavior with its verification evidence. For an experiment, record the question, setup, observed result, and what it teaches. A benchmark result may justify a product change later.
