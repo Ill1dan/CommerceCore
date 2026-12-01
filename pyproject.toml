@@ -8,3 +8,8 @@ version = "0.0.0"
 description = "An e-commerce backend for order and inventory management."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
+
+[dependency-groups]
+dev = [
+    "ruff==0.17.6",
+]
