@@ -36,3 +36,21 @@ Verify the installation from the same directory.
 ```
 
 The first line should point to `src\commercecore\__init__.py` inside your checkout. The second should match `[project].version` in `pyproject.toml`.
+
+## Python quality checks
+
+After completing the local Python setup, install the development tools from the repository root. Dependency groups require pip 25.1 or later.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade "pip>=25.1"
+.\.venv\Scripts\python.exe -m pip install --group dev
+```
+
+Run Ruff to check the package source for lint and formatting issues.
+
+```powershell
+.\.venv\Scripts\python.exe -m ruff check .\src
+.\.venv\Scripts\python.exe -m ruff format --check .\src
+```
+
+Both commands exit with code `0` when their checks pass.
