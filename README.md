@@ -19,3 +19,20 @@ CommerceCore will support one inventory pool and one currency.
 | Sales reporting | Administrators can see total sales from confirmed orders, calculated from the quantities and purchase prices recorded on those orders. |
 
 Real payment processing, multi-warehouse fulfillment, multi-currency pricing, and advanced sales analytics are deferred.
+
+## Local Python setup
+
+On Windows, install Python 3.13 with the `py` launcher. From the repository root, run these commands in PowerShell to create a virtual environment and install CommerceCore in editable mode.
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --editable .
+```
+
+Verify the installation from the same directory.
+
+```powershell
+.\.venv\Scripts\python.exe -I -c "import commercecore; from importlib.metadata import version; print(commercecore.__file__); print(version('commercecore'))"
+```
+
+The first line should point to `src\commercecore\__init__.py` inside your checkout. The second should match `[project].version` in `pyproject.toml`.
