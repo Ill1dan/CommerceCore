@@ -46,11 +46,22 @@ After completing the local Python setup, install the development tools from the 
 .\.venv\Scripts\python.exe -m pip install --group dev
 ```
 
-Run Ruff to check the package source for lint and formatting issues.
+Run the test suite, then check the source and tests for lint and formatting issues.
 
 ```powershell
-.\.venv\Scripts\python.exe -m ruff check .\src
-.\.venv\Scripts\python.exe -m ruff format --check .\src
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check .\src .\tests
+.\.venv\Scripts\python.exe -m ruff format --check .\src .\tests
 ```
 
-Both commands exit with code `0` when their checks pass.
+Each command exits with code `0` on success.
+
+## Environment selection
+
+Set `COMMERCECORE_ENVIRONMENT` before loading application settings. Supported values are `development`, `testing`, `ci`, `staging`, and `production`. A missing or unsupported value raises a validation error.
+
+For local development in PowerShell:
+
+```powershell
+$env:COMMERCECORE_ENVIRONMENT = "development"
+```
