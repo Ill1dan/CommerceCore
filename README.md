@@ -65,3 +65,5 @@ For local development in PowerShell:
 ```powershell
 $env:COMMERCECORE_ENVIRONMENT = "development"
 ```
+
+See [.env.example](.env.example) for the local database variable names and URL formats. Set `COMMERCECORE_DATABASE_URL` in the application process and `COMMERCECORE_MIGRATION_DATABASE_URL` in the migration process. Both URLs target the same database using separate credentials. The settings classes read process environment variables; the example file is a reference.
