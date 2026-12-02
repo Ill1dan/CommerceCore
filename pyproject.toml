@@ -8,8 +8,12 @@ version = "0.0.0"
 description = "An e-commerce backend for order and inventory management."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pydantic-settings==2.16.3",
+]
 
 [dependency-groups]
 dev = [
+    "pytest==9.2.0",
     "ruff==0.17.6",
 ]
