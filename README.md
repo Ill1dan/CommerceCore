@@ -67,3 +67,55 @@ $env:COMMERCECORE_ENVIRONMENT = "development"
 ```
 
 See [.env.example](.env.example) for the local database variable names and URL formats. Set `COMMERCECORE_DATABASE_URL` in the application process and `COMMERCECORE_MIGRATION_DATABASE_URL` in the migration process. Both URLs target the same database using separate credentials. The settings classes read process environment variables; the example file is a reference.
+
+## Local PostgreSQL
+
+Start Docker Desktop with the Linux engine running. Complete the Python setup and install the development dependency group, then run the following commands from the repository root in PowerShell.
+
+### First-time private configuration
+
+Create each missing file once. The development and test bootstrap passwords are generated separately. The test application password is shared by the test cluster's initialization script and the live identity check.
+
+```powershell
+if (-not (Test-Path -LiteralPath '.env')) {
+    .\.venv\Scripts\python.exe -c "from pathlib import Path; import secrets; f = Path('.env').open('x', encoding='ascii'); f.write('COMMERCECORE_LOCAL_POSTGRES_PASSWORD=' + secrets.token_urlsafe(32) + '\n'); f.close()"
+}
+
+if (-not (Test-Path -LiteralPath '.env.test')) {
+    .\.venv\Scripts\python.exe -c "from pathlib import Path; import secrets; f = Path('.env.test').open('x', encoding='ascii'); f.write('COMMERCECORE_TEST_POSTGRES_PASSWORD=' + secrets.token_urlsafe(32) + '\n'); f.close()"
+}
+
+New-Item -ItemType Directory -Force -Path .\.secrets | Out-Null
+if (-not (Test-Path -LiteralPath '.secrets/test-app-password')) {
+    .\.venv\Scripts\python.exe -c "from pathlib import Path; import secrets; f = Path('.secrets/test-app-password').open('x', encoding='ascii'); f.write(secrets.token_urlsafe(32)); f.close()"
+}
+```
+
+Keep these files private. If you already use a root `.env`, ensure it contains `COMMERCECORE_LOCAL_POSTGRES_PASSWORD`. A development cluster with an existing volume retains its initialized database password.
+
+### Start and inspect the services
+
+```powershell
+docker compose --env-file .env up --detach --wait --wait-timeout 90 db
+docker compose -f compose.test.yaml --env-file .env.test up --detach --wait --wait-timeout 90 test-db
+
+docker compose --env-file .env port db 5432
+docker compose -f compose.test.yaml --env-file .env.test port test-db 5432
+```
+
+| Service | Database | Default Windows endpoint | Storage |
+|---|---|---|---|
+| `db` | `commercecore` | `127.0.0.1:5432` | Named Docker volume |
+| `test-db` | `commercecore_test` | `127.0.0.1:15433` | Memory-backed; initialized again after a stop |
+
+If Windows cannot bind development port `5432`, add `COMMERCECORE_LOCAL_POSTGRES_PORT=15432` to `.env` and rerun the development startup command. Use the published port in host-side connection URLs. Development runtime and migration roles require separate provisioning. The test service automatically provisions `commercecore_test_app`.
+
+### Run the live database identity check
+
+With the test service healthy, run:
+
+```powershell
+.\.venv\Scripts\python.exe -I -c "import os, sys, pytest; from pathlib import Path; os.environ['COMMERCECORE_RUN_LOCAL_DB_TESTS'] = '1'; os.environ['COMMERCECORE_TEST_APP_PASSWORD'] = Path('.secrets/test-app-password').read_text(encoding='utf-8'); sys.exit(pytest.main(['-q', 'tests/integration/test_postgres_identity.py']))"
+```
+
+Expect `1 passed`. The test connects through the Windows loopback port and checks the database name, authenticated login, and role privileges. The ordinary pytest run skips this live check unless explicitly enabled. If you override the test port, set `COMMERCECORE_TEST_POSTGRES_PORT` in the PowerShell session used for both Compose and pytest.
