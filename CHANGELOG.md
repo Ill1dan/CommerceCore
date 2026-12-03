@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.1.0] - 2026-12-03
+
 ### Added
 
 - Documented the first-release scope and acceptance criteria for checkout, inventory reservations, and order processing.
