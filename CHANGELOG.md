@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Documented the relational design for carts, orders, stock reservations, and administrative adjustments, including checkout retry rules and concurrency test scenarios.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added
