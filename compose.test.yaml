@@ -1,0 +1,30 @@
+name: commercecore-test
+
+services:
+  test-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: commercecore_test
+      POSTGRES_USER: commercecore_test_admin
+      POSTGRES_PASSWORD: "${COMMERCECORE_TEST_POSTGRES_PASSWORD:?Set the local test bootstrap password}"
+    ports:
+      - "127.0.0.1:${COMMERCECORE_TEST_POSTGRES_PORT:-15433}:5432"
+    secrets:
+      - test_app_password
+    volumes:
+      - type: bind
+        source: ./docker/10-create-test-app.sql
+        target: /docker-entrypoint-initdb.d/10-create-test-app.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "commercecore_test_admin", "-d", "commercecore_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+secrets:
+  test_app_password:
+    file: ./.secrets/test-app-password
