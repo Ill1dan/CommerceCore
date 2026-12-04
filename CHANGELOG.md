@@ -5,6 +5,13 @@
 ### Added
 
 - Documented the relational design for carts, orders, stock reservations, and administrative adjustments, including checkout retry rules and concurrency test scenarios.
+- Added SQLAlchemy and a separate Alembic migration dependency group. Configured PostgreSQL SQL previews and environment-based migration credentials.
+- Added the initial PostgreSQL catalog migration for categories, products, and per-product inventory balances, with category references and constraints on names, prices, and stock quantities.
+- Added database tables for users, customer carts, and cart items, with one cart per customer and one line per product in each cart.
+- Added orders and order items with customer-scoped checkout keys and purchase prices that preserve historical line totals when catalog prices change.
+- Added one inventory reservation per order with a status and expiry deadline.
+- Added an inventory movement table recording the product, administrator, signed stock adjustment, reason, and timestamp.
+- Added an isolated PostgreSQL test that applies the first five migrations, verifies the resulting tables, and checks that PostgreSQL rejects blank category names and orders with nonexistent customers.
 
 ## [0.1.0] - 2026-12-03
 

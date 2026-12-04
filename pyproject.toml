@@ -13,10 +13,14 @@ dependencies = [
     "psycopg[binary]==3.3.9",
     "pydantic>=2.7,<3",
     "pydantic-settings==2.16.3",
+    "SQLAlchemy>=2.0,<3",
 ]
 
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
     "ruff==0.17.6",
+]
+migrations = [
+    "alembic==1.20.1",
 ]
